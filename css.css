@@ -1,323 +1,46 @@
-* {
-    box-sizing: border-box;
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
 
-[hidden] {
-    display: none !important;
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-html {
-    scroll-behavior: smooth;
+::-webkit-scrollbar-thumb {
+  background: rgba(115, 65, 40, 0.35);
+  border-radius: 9999px;
 }
 
-body {
-    font-family: Arial, sans-serif;
-    background-color: #f0f4ff;
-    margin: 0;
-    color: #333;
-    line-height: 1.5;
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(115, 65, 40, 0.6);
 }
 
-header {
-    background-color: #1e3a8a;
-    color: white;
-    text-align: center;
-    padding: 25px 15px;
+.fade-in {
+  animation: fadeIn 0.25s ease-out;
 }
 
-header h1 {
-    margin: 0 0 6px;
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-header p {
-    margin: 0;
-    opacity: 0.9;
+.theme-canvas {
+  background-color: #cdd4b1;
+  background-image:
+    radial-gradient(circle at top left, rgba(115, 65, 40, 0.22), transparent 48%),
+    linear-gradient(135deg, #cdd4b1 0%, #c1c9a2 55%, rgba(115, 65, 40, 0.28) 120%);
 }
 
-nav {
-    margin-top: 15px;
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 16px;
-}
-
-nav a {
-    color: white;
-    text-decoration: none;
-    font-weight: bold;
-    padding: 4px 8px;
-    border-radius: 4px;
-    transition: color 0.2s ease;
-}
-
-nav a:hover,
-nav a:focus-visible {
-    color: #facc15;
-}
-
-main {
-    width: 85%;
-    max-width: 1100px;
-    margin: 25px auto;
-}
-
-section {
-    background-color: white;
-    padding: 22px;
-    margin-bottom: 20px;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(30, 58, 138, 0.08);
-}
-
-h2 {
-    color: #1e3a8a;
-    margin-top: 0;
-}
-
-.events-header {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-bottom: 16px;
-}
-
-.events-header h2 {
-    margin-bottom: 0;
-}
-
-.event-controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.filter-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.filter-btn {
-    background-color: #e0eaff;
-    color: #1e3a8a;
-    padding: 7px 14px;
-    border: 1px solid #bfdbfe;
-    border-radius: 20px;
-    cursor: pointer;
-    font-size: 0.9rem;
-    font-weight: bold;
-    transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.filter-btn:hover {
-    background-color: #c7d9ff;
-}
-
-.filter-btn.active {
-    background-color: #2563eb;
-    color: white;
-    border-color: #2563eb;
-}
-
-.events-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 16px;
-}
-
-.event-card {
-    background-color: #e0eaff;
-    padding: 18px;
-    border-left: 5px solid #2563eb;
-    border-radius: 8px;
-    display: flex;
-    flex-direction: column;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.event-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
-}
-
-.event-card h3 {
-    color: #1d4ed8;
-    margin: 10px 0 8px;
-}
-
-.event-card p {
-    margin: 4px 0;
-}
-
-.badge {
-    align-self: flex-start;
-    background-color: #1e3a8a;
-    color: white;
-    font-size: 0.75rem;
-    font-weight: bold;
-    padding: 3px 10px;
-    border-radius: 12px;
-}
-
-.register-btn {
-    display: inline-block;
-    align-self: flex-start;
-    margin-top: auto;
-    padding: 8px 14px;
-    background-color: #2563eb;
-    color: white;
-    text-decoration: none;
-    border-radius: 5px;
-    font-size: 0.9rem;
-    font-weight: bold;
-    transition: background-color 0.2s ease;
-}
-
-.register-btn:hover {
-    background-color: #1e40af;
-}
-
-.no-events {
-    text-align: center;
-    color: #64748b;
-    padding: 16px 0 4px;
-}
-
-.form-group {
-    margin-bottom: 16px;
-}
-
-label {
-    display: block;
-    font-weight: bold;
-    margin-bottom: 6px;
-}
-
-input,
-select {
-    padding: 9px 10px;
-    width: 300px;
-    max-width: 100%;
-    border: 1px solid #cbd5e1;
-    border-radius: 5px;
-    font-size: 0.95rem;
-}
-
-input:focus,
-select:focus,
-button:focus-visible,
-a:focus-visible {
-    outline: 2px solid #2563eb;
-    outline-offset: 2px;
-}
-
-button[type="submit"],
-.secondary-btn {
-    background-color: #2563eb;
-    color: white;
-    padding: 10px 18px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 0.95rem;
-    font-weight: bold;
-    transition: background-color 0.2s ease;
-}
-
-button[type="submit"]:hover {
-    background-color: #1e40af;
-}
-
-.secondary-btn {
-    background-color: #e2e8f0;
-    color: #1e293b;
-    padding: 6px 12px;
-    font-size: 0.85rem;
-}
-
-.secondary-btn:hover {
-    background-color: #cbd5e1;
-}
-
-.form-message {
-    margin-top: 16px;
-    padding: 12px 15px;
-    border-radius: 6px;
-    font-weight: bold;
-}
-
-.form-message.success {
-    background-color: #dcfce7;
-    color: #166534;
-    border-left: 4px solid #16a34a;
-}
-
-.form-message.error {
-    background-color: #fee2e2;
-    color: #991b1b;
-    border-left: 4px solid #dc2626;
-}
-
-.registrations-container {
-    margin-top: 22px;
-    padding-top: 16px;
-    border-top: 1px solid #e2e8f0;
-}
-
-.registrations-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-}
-
-.registrations-header h3 {
-    margin: 0;
-    color: #1e3a8a;
-}
-
-.registrations-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.registrations-list li {
-    background-color: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 6px;
-    padding: 10px 14px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-footer {
-    background-color: #1e3a8a;
-    color: white;
-    text-align: center;
-    padding: 15px;
-}
-
-footer p {
-    margin: 0;
-}
-
-@media (max-width: 600px) {
-    main {
-        width: 92%;
-    }
-
-    input,
-    select {
-        width: 100%;
-    }
+.dark .theme-canvas {
+  background-color: #cdd4b1;
+  background-image:
+    radial-gradient(circle at top left, rgba(115, 65, 40, 0.25), transparent 46%),
+    linear-gradient(145deg, #cdd4b1 0%, #bcc49d 52%, rgba(115, 65, 40, 0.34) 125%);
 }
