@@ -1,137 +1,784 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>College Event Hub</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusHub | IIIT Lucknow Student Utility Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            sagebg: '#cdd4b1',
+            umbergrad: '#734128',
+            brand: {
+              50: '#f5f7ee',
+              100: '#cdd4b1',
+              500: '#734128',
+              600: '#5d331e',
+              700: '#472616',
+              900: '#2d170c',
+            }
+          }
+        }
+      }
+    };
+  </script>
 </head>
-<body>
+<body class="theme-canvas text-[#2b170d] antialiased selection:bg-[#734128] selection:text-[#cdd4b1] transition-colors duration-200">
 
-    <header>
-        <h1>College Event Hub</h1>
-        <p>Discover Upcoming Campus Events</p>
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-2 rounded-3xl overflow-hidden bg-[#cdd4b1]/95 border border-[#734128]/25 shadow-2xl fade-in">
 
-        <nav aria-label="Main navigation">
-            <a href="#home">Home</a>
-            <a href="#events">Events</a>
-            <a href="#registration">Registration</a>
-            <a href="#about">About</a>
-        </nav>
+      <div class="p-8 sm:p-10 bg-gradient-to-br from-[#734128] via-[#5a311d] to-[#3b1e10] text-[#cdd4b1] flex flex-col justify-between space-y-8">
+        <div class="space-y-4">
+          <div class="w-12 h-12 rounded-2xl bg-[#cdd4b1]/15 backdrop-blur flex items-center justify-center text-2xl shadow-lg text-[#cdd4b1]">
+            <i class="fa-solid fa-graduation-cap"></i>
+          </div>
+          <div>
+            <span class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#cdd4b1]/15 text-[#cdd4b1]">IIIT Lucknow • Campus Portal</span>
+            <h1 class="text-3xl font-extrabold tracking-tight mt-3">CampusHub</h1>
+            <p class="text-sm text-[#cdd4b1]/90 mt-2 leading-relaxed">
+              Your all-in-one student utility hub for attendance tracking, mess menus, PYQ sharing, hostel expenses, and campus club inductions.
+            </p>
+          </div>
+        </div>
+
+        <div class="space-y-3 text-xs text-[#cdd4b1]/90">
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-[#cdd4b1]/15 flex items-center justify-center"><i class="fa-solid fa-shield-halved"></i></span>
+            <span>Institute Email & Enrollment Verification</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-[#cdd4b1]/15 flex items-center justify-center"><i class="fa-solid fa-database"></i></span>
+            <span>Instant Browser Sync across All 8 Modules</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-[#cdd4b1]/15 flex items-center justify-center"><i class="fa-solid fa-users"></i></span>
+            <span>Built for Semester 1 WDA Team Collaboration</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-8 sm:p-10 bg-gradient-to-b from-[#cdd4b1] to-[#bcc39f] flex flex-col justify-center space-y-6">
+        <div class="flex items-center justify-between">
+          <div class="inline-flex p-1 rounded-xl bg-[#734128]/15 text-xs font-bold">
+            <button type="button" id="tab-btn-login" onclick="switchAuthMode('login')" class="px-4 py-2 rounded-lg bg-[#734128] text-[#cdd4b1] transition">Sign In</button>
+            <button type="button" id="tab-btn-register" onclick="switchAuthMode('register')" class="px-4 py-2 rounded-lg text-[#3b1e10] transition">Create Account</button>
+          </div>
+          <button type="button" onclick="toggleTheme()" class="w-9 h-9 rounded-xl bg-[#734128]/15 text-[#3b1e10] flex items-center justify-center" title="Toggle Theme">
+            <i class="fa-solid fa-circle-half-stroke"></i>
+          </button>
+        </div>
+
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4 text-xs">
+          <div>
+            <h2 class="text-xl font-extrabold text-[#2b170d]">Welcome back</h2>
+            <p class="text-[#5a311d] mt-0.5">Sign in with your IIITL institute credentials or use the quick demo login.</p>
+          </div>
+
+          <div id="login-error" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-600/30 text-rose-800 font-semibold"></div>
+
+          <div>
+            <label class="block font-semibold mb-1.5 text-[#3b1e10]">Institute Email</label>
+            <div class="relative">
+              <i class="fa-solid fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-[#734128]"></i>
+              <input type="email" id="login-email" required placeholder="lcb2026033@iiitl.ac.in" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#cdd4b1]/70 border border-[#734128]/25 text-[#2b170d] outline-none focus:ring-2 focus:ring-[#734128]" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="font-semibold text-[#3b1e10]">Password</label>
+              <button type="button" onclick="fillDemoCredentials()" class="text-[#734128] font-bold hover:underline">Auto-fill Demo Student</button>
+            </div>
+            <div class="relative">
+              <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-[#734128]"></i>
+              <input type="password" id="login-password" required placeholder="••••••••" class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#cdd4b1]/70 border border-[#734128]/25 text-[#2b170d] outline-none focus:ring-2 focus:ring-[#734128]" />
+              <button type="button" onclick="togglePasswordVisibility('login-password')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#734128] hover:text-[#2b170d]">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <label class="flex items-center gap-2 cursor-pointer text-[#3b1e10]">
+              <input type="checkbox" checked class="rounded text-[#734128] focus:ring-[#734128]" />
+              <span>Keep me signed in</span>
+            </label>
+            <span class="text-[#5a311d]">Default pass: <code class="text-[#734128] font-bold">iiitl2026</code></span>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#734128] to-[#522c19] hover:from-[#5d331e] hover:to-[#3b1e10] text-[#cdd4b1] font-bold text-sm transition shadow-lg shadow-[#734128]/25">
+            Sign In to CampusHub <i class="fa-solid fa-arrow-right ml-1.5"></i>
+          </button>
+        </form>
+
+        <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-3.5 text-xs">
+          <div>
+            <h2 class="text-xl font-extrabold text-[#2b170d]">Student Registration</h2>
+            <p class="text-[#5a311d] mt-0.5">Create your CampusHub profile to track your semester.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold mb-1 text-[#3b1e10]">Full Name</label>
+              <input type="text" id="reg-name" required placeholder="Robin Kumar" class="w-full px-3 py-2.5 rounded-xl bg-[#cdd4b1]/70 border border-[#734128]/25 text-[#2b170d] outline-none focus:ring-2 focus:ring-[#734128]" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1 text-[#3b1e10]">Roll Number</label>
+              <input type="text" id="reg-roll" required placeholder="LCB2026033" class="w-full px-3 py-2.5 rounded-xl bg-[#cdd4b1]/70 border border-[#734128]/25 text-[#2b170d] outline-none focus:ring-2 focus:ring-[#734128] uppercase" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold mb-1 text-[#3b1e10]">Branch</label>
+              <select id="reg-branch" class="w-full px-3 py-2.5 rounded-xl bg-[#cdd4b1]/70 border border-[#734128]/25 text-[#2b170d] outline-none">
+                <option value="CSB">B.Tech CSB</option>
+                <option value="CSE">B.Tech CSE</option>
+                <option value="IT">B.Tech IT</option>
+                <option value="CSAI">B.Tech CSAI</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1 text-[#3b1e10]">Institute Email</label>
+              <input type="email" id="reg-email" required placeholder="you@iiitl.ac.in" class="w-full px-3 py-2.5 rounded-xl bg-[#cdd4b1]/70 border border-[#734128]/25 text-[#2b170d] outline-none focus:ring-2 focus:ring-[#734128]" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-semibold mb-1 text-[#3b1e10]">Create Password</label>
+            <input type="password" id="reg-password" minlength="4" required placeholder="Min 4 characters" class="w-full px-3 py-2.5 rounded-xl bg-[#cdd4b1]/70 border border-[#734128]/25 text-[#2b170d] outline-none focus:ring-2 focus:ring-[#734128]" />
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#734128] to-[#522c19] hover:from-[#5d331e] hover:to-[#3b1e10] text-[#cdd4b1] font-bold text-sm transition shadow-lg shadow-[#734128]/20">
+            Create Account & Enter <i class="fa-solid fa-check ml-1.5"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-shell" class="hidden">
+    <header class="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-[#cdd4b1]/95 backdrop-blur border-b border-[#734128]/20">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#734128] to-[#472616] flex items-center justify-center text-[#cdd4b1] font-bold shadow-md">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-base leading-tight">CampusHub</h1>
+          <p class="text-[11px] text-[#5a311d]">IIIT Lucknow</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleTheme()" class="p-2 rounded-lg bg-[#734128]/15 text-[#3b1e10]" title="Toggle Theme">
+          <i class="fa-solid fa-circle-half-stroke"></i>
+        </button>
+        <button onclick="toggleSidebar()" class="p-2 rounded-lg bg-[#734128] text-[#cdd4b1]">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
     </header>
 
-    <main>
+    <div class="flex min-h-screen">
+      <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-[#2b170d]/50 z-30 hidden lg:hidden backdrop-blur-xs"></div>
 
-        <section id="home">
-            <h2>Welcome to College Event Hub</h2>
-            <p>
-                Find information about college events,
-                workshops, competitions, and cultural programs.
-            </p>
-        </section>
+      <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-gradient-to-b from-[#cdd4b1] via-[#c4cc9f] to-[#734128]/25 border-r border-[#734128]/20 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+        <div class="overflow-y-auto p-4 space-y-6">
+          <div class="flex items-center justify-between px-2 pt-1">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#734128] via-[#5c331e] to-[#361b0e] flex items-center justify-center text-[#cdd4b1] font-bold text-lg shadow-lg shadow-[#734128]/25">
+                <i class="fa-solid fa-graduation-cap"></i>
+              </div>
+              <div>
+                <h1 class="font-extrabold text-lg tracking-tight">CampusHub</h1>
+                <p class="text-xs text-[#734128] font-bold">IIIT Lucknow • Sem 1</p>
+              </div>
+            </div>
+            <button onclick="toggleTheme()" class="hidden lg:flex w-8 h-8 items-center justify-center rounded-lg bg-[#734128]/15 text-[#3b1e10] hover:bg-[#734128]/25 transition" title="Toggle Light/Dark Mode">
+              <i class="fa-solid fa-circle-half-stroke text-sm"></i>
+            </button>
+          </div>
 
-        <section id="events">
-            <div class="events-header">
-                <h2>Upcoming Events</h2>
-                <div class="event-controls">
-                    <input
-                        type="search"
-                        id="search-events"
-                        placeholder="Search events or venues..."
-                        aria-label="Search events or venues"
-                    >
-                    <div class="filter-buttons" role="group" aria-label="Filter events by category">
-                        <button type="button" class="filter-btn active" data-category="all">All</button>
-                        <button type="button" class="filter-btn" data-category="Technical">Technical</button>
-                        <button type="button" class="filter-btn" data-category="Cultural">Cultural</button>
-                        <button type="button" class="filter-btn" data-category="Workshop">Workshop</button>
-                    </div>
-                </div>
+          <nav class="space-y-5 text-sm">
+            <div>
+              <button onclick="switchTab('overview')" data-tab="overview" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold transition">
+                <i class="fa-solid fa-grid-2 w-5 text-center"></i>
+                <span>Dashboard Overview</span>
+              </button>
             </div>
 
-            <div class="events-grid" id="events-list">
-                <article class="event-card" data-category="Technical">
-                    <span class="badge">Technical</span>
-                    <h3>Technical Hackathon</h3>
-                    <p><strong>Date:</strong> 15 December 2026</p>
-                    <p><strong>Venue:</strong> Computer Science Department</p>
-                    <p>Showcase your coding skills and creativity.</p>
-                    <a href="#registration" class="register-btn" data-event="Technical Hackathon">Register Now</a>
-                </article>
-
-                <article class="event-card" data-category="Cultural">
-                    <span class="badge">Cultural</span>
-                    <h3>Cultural Fest</h3>
-                    <p><strong>Date:</strong> 20 December 2026</p>
-                    <p><strong>Venue:</strong> College Auditorium</p>
-                    <p>Enjoy music, dance, and cultural performances.</p>
-                    <a href="#registration" class="register-btn" data-event="Cultural Fest">Register Now</a>
-                </article>
-
-                <article class="event-card" data-category="Workshop">
-                    <span class="badge">Workshop</span>
-                    <h3>Web Development Workshop</h3>
-                    <p><strong>Date:</strong> 25 December 2026</p>
-                    <p><strong>Venue:</strong> Computer Lab</p>
-                    <p>Learn the basics of website development.</p>
-                    <a href="#registration" class="register-btn" data-event="Web Development Workshop">Register Now</a>
-                </article>
+            <div>
+              <p class="px-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-[#5a311d]">1. Daily Utility & Life</p>
+              <div class="space-y-1">
+                <button onclick="switchTab('events')" data-tab="events" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium transition">
+                  <i class="fa-solid fa-calendar-days w-5 text-center text-[#734128]"></i>
+                  <span>Event Portal & Hub</span>
+                </button>
+                <button onclick="switchTab('resources')" data-tab="resources" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium transition">
+                  <i class="fa-solid fa-folder-open w-5 text-center text-[#734128]"></i>
+                  <span>Resource Sharing</span>
+                </button>
+                <button onclick="switchTab('mess')" data-tab="mess" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium transition">
+                  <i class="fa-solid fa-utensils w-5 text-center text-[#734128]"></i>
+                  <span>Smart Mess & Canteen</span>
+                </button>
+              </div>
             </div>
 
-            <p id="no-events-msg" class="no-events" hidden>No events match your search or filter.</p>
+            <div>
+              <p class="px-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-[#5a311d]">2. Personal Productivity</p>
+              <div class="space-y-1">
+                <button onclick="switchTab('attendance')" data-tab="attendance" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium transition">
+                  <i class="fa-solid fa-user-check w-5 text-center text-[#734128]"></i>
+                  <span>Timetable & Bunk Mgr</span>
+                </button>
+                <button onclick="switchTab('expenses')" data-tab="expenses" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium transition">
+                  <i class="fa-solid fa-wallet w-5 text-center text-[#734128]"></i>
+                  <span>Hostel Expense Tracker</span>
+                </button>
+                <button onclick="switchTab('kanban')" data-tab="kanban" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium transition">
+                  <i class="fa-solid fa-list-check w-5 text-center text-[#734128]"></i>
+                  <span>Assignment Kanban</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <p class="px-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-[#5a311d]">3. Community & Info</p>
+              <div class="space-y-1">
+                <button onclick="switchTab('campus')" data-tab="campus" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium transition">
+                  <i class="fa-solid fa-map-location-dot w-5 text-center text-[#734128]"></i>
+                  <span>Campus Tour & Map</span>
+                </button>
+                <button onclick="switchTab('clubs')" data-tab="clubs" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium transition">
+                  <i class="fa-solid fa-users-gear w-5 text-center text-[#734128]"></i>
+                  <span>Clubs & Recruitment</span>
+                </button>
+              </div>
+            </div>
+          </nav>
+        </div>
+
+        <div class="p-4 border-t border-[#734128]/20 bg-[#cdd4b1]">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div id="user-avatar" class="w-9 h-9 rounded-full bg-[#734128] text-[#cdd4b1] flex items-center justify-center font-bold text-sm shrink-0">RK</div>
+              <div class="truncate">
+                <p id="user-display-name" class="text-xs font-bold truncate">Robin Kumar</p>
+                <p id="user-display-meta" class="text-[11px] text-[#5a311d] truncate">CSB • LCB2026033</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="resetDemoData()" class="p-1.5 rounded-lg text-[#5a311d] hover:text-[#734128] transition" title="Reset Demo Data">
+                <i class="fa-solid fa-rotate-left text-xs"></i>
+              </button>
+              <button onclick="handleLogout()" class="p-1.5 rounded-lg text-[#5a311d] hover:text-rose-700 transition" title="Logout">
+                <i class="fa-solid fa-right-from-bracket text-xs"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#734128]/25">
+          <div>
+            <h2 id="page-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#2b170d]">Dashboard Overview</h2>
+            <p id="page-subtitle" class="text-sm text-[#4a2817] mt-0.5">Welcome back, bro! Here is your live campus snapshot for IIIT Lucknow.</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-semibold bg-[#734128] text-[#cdd4b1] border border-[#3b1e10]/30 px-3.5 py-2 rounded-xl shadow-xs">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="live-clock">Loading time...</span>
+          </div>
+        </div>
+
+        <section id="tab-overview" class="tab-section space-y-6 fade-in">
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div onclick="switchTab('attendance')" class="cursor-pointer p-5 rounded-2xl bg-gradient-to-br from-[#cdd4b1] via-[#c3cb9f] to-[#734128]/20 border border-[#734128]/25 hover:border-[#734128] transition shadow-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-[#5a311d]">Overall Attendance</span>
+                <span class="w-8 h-8 rounded-lg bg-[#734128]/15 text-[#734128] flex items-center justify-center"><i class="fa-solid fa-user-check"></i></span>
+              </div>
+              <p id="kpi-attendance" class="text-3xl font-extrabold mt-3 text-[#2b170d]">82.4%</p>
+              <p id="kpi-attendance-sub" class="text-xs text-[#734128] font-bold mt-1">Above 75% safe threshold</p>
+            </div>
+
+            <div onclick="switchTab('expenses')" class="cursor-pointer p-5 rounded-2xl bg-gradient-to-br from-[#cdd4b1] via-[#c3cb9f] to-[#734128]/20 border border-[#734128]/25 hover:border-[#734128] transition shadow-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-[#5a311d]">Monthly Spend</span>
+                <span class="w-8 h-8 rounded-lg bg-[#734128]/15 text-[#734128] flex items-center justify-center"><i class="fa-solid fa-wallet"></i></span>
+              </div>
+              <p id="kpi-expense" class="text-3xl font-extrabold mt-3 text-[#2b170d]">₹2,450</p>
+              <p id="kpi-expense-sub" class="text-xs text-[#5a311d] mt-1">Out of ₹5,000 hostel budget</p>
+            </div>
+
+            <div onclick="switchTab('kanban')" class="cursor-pointer p-5 rounded-2xl bg-gradient-to-br from-[#cdd4b1] via-[#c3cb9f] to-[#734128]/20 border border-[#734128]/25 hover:border-[#734128] transition shadow-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-[#5a311d]">Pending Tasks</span>
+                <span class="w-8 h-8 rounded-lg bg-[#734128]/15 text-[#734128] flex items-center justify-center"><i class="fa-solid fa-list-check"></i></span>
+              </div>
+              <p id="kpi-tasks" class="text-3xl font-extrabold mt-3 text-[#2b170d]">4 Active</p>
+              <p class="text-xs text-[#734128] font-bold mt-1">Lab records & WDA project</p>
+            </div>
+
+            <div onclick="switchTab('events')" class="cursor-pointer p-5 rounded-2xl bg-gradient-to-br from-[#cdd4b1] via-[#c3cb9f] to-[#734128]/20 border border-[#734128]/25 hover:border-[#734128] transition shadow-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-[#5a311d]">Campus Events</span>
+                <span class="w-8 h-8 rounded-lg bg-[#734128]/15 text-[#734128] flex items-center justify-center"><i class="fa-solid fa-calendar-days"></i></span>
+              </div>
+              <p id="kpi-events" class="text-3xl font-extrabold mt-3 text-[#2b170d]">5 Upcoming</p>
+              <p class="text-xs text-[#734128] font-bold mt-1">Equinox, Axios & Workshops</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="p-5 rounded-2xl bg-gradient-to-b from-[#cdd4b1] to-[#734128]/20 border border-[#734128]/25 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2 text-[#2b170d]"><i class="fa-solid fa-utensils text-[#734128]"></i> Today's Mess Highlights</h3>
+                <button onclick="switchTab('mess')" class="text-xs font-bold text-[#734128] hover:underline">Full Menu →</button>
+              </div>
+              <div id="overview-mess-preview" class="space-y-2.5 text-sm"></div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-gradient-to-b from-[#cdd4b1] to-[#734128]/20 border border-[#734128]/25 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2 text-[#2b170d]"><i class="fa-solid fa-bolt text-[#734128]"></i> Next on Campus</h3>
+                <button onclick="switchTab('events')" class="text-xs font-bold text-[#734128] hover:underline">All Events →</button>
+              </div>
+              <div id="overview-events-preview" class="space-y-3"></div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-gradient-to-br from-[#734128] via-[#57301d] to-[#331a0e] text-[#cdd4b1] space-y-4 shadow-lg">
+              <h3 class="font-bold text-base">Semester 1 WDA Project Hub</h3>
+              <p class="text-xs text-[#cdd4b1]/90 leading-relaxed">
+                Built as a modular, responsive frontend prototype combining authentication and all 8 student life & productivity modules with persistent <code class="bg-[#cdd4b1]/15 px-1.5 py-0.5 rounded">localStorage</code> state.
+              </p>
+              <div class="grid grid-cols-2 gap-2 pt-1 text-xs font-semibold">
+                <button onclick="switchTab('resources')" class="p-2.5 rounded-xl bg-[#cdd4b1]/15 hover:bg-[#cdd4b1]/25 text-left transition flex items-center gap-2">
+                  <i class="fa-solid fa-file-pdf"></i> PYQ Vault
+                </button>
+                <button onclick="switchTab('attendance')" class="p-2.5 rounded-xl bg-[#cdd4b1]/15 hover:bg-[#cdd4b1]/25 text-left transition flex items-center gap-2">
+                  <i class="fa-solid fa-calculator"></i> Bunk Calc
+                </button>
+                <button onclick="switchTab('campus')" class="p-2.5 rounded-xl bg-[#cdd4b1]/15 hover:bg-[#cdd4b1]/25 text-left transition flex items-center gap-2">
+                  <i class="fa-solid fa-compass"></i> Campus Map
+                </button>
+                <button onclick="switchTab('clubs')" class="p-2.5 rounded-xl bg-[#cdd4b1]/15 hover:bg-[#cdd4b1]/25 text-left transition flex items-center gap-2">
+                  <i class="fa-solid fa-user-plus"></i> Join Clubs
+                </button>
+              </div>
+            </div>
+          </div>
         </section>
 
-        <section id="registration">
-            <h2>Event Registration</h2>
+        <section id="tab-events" class="tab-section hidden space-y-6 fade-in">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-[#cdd4b1] to-[#734128]/20 p-4 rounded-2xl border border-[#734128]/25">
+            <div class="flex flex-wrap gap-2" id="event-filters">
+              <button onclick="filterEvents('All')" class="event-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#734128] text-[#cdd4b1]">All Events</button>
+              <button onclick="filterEvents('Technical')" class="event-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#734128]/15 text-[#2b170d]">Technical</button>
+              <button onclick="filterEvents('Workshop')" class="event-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#734128]/15 text-[#2b170d]">Workshops</button>
+              <button onclick="filterEvents('Cultural')" class="event-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#734128]/15 text-[#2b170d]">Cultural</button>
+              <button onclick="filterEvents('Hackathon')" class="event-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#734128]/15 text-[#2b170d]">Hackathons</button>
+            </div>
+            <div class="relative w-full md:w-64">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-[#734128] text-xs"></i>
+              <input type="text" id="event-search" oninput="renderEvents()" placeholder="Search club or event..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-[#cdd4b1]/75 border border-[#734128]/25 focus:border-[#734128] outline-none" />
+            </div>
+          </div>
 
-            <form id="registration-form" novalidate>
-                <div class="form-group">
-                    <label for="name">Student Name:</label>
-                    <input type="text" id="name" name="name" placeholder="Enter your full name" required>
+          <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+
+        <section id="tab-resources" class="tab-section hidden space-y-6 fade-in">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="p-5 rounded-2xl bg-gradient-to-b from-[#cdd4b1] to-[#734128]/20 border border-[#734128]/25 space-y-4 h-fit">
+              <h3 class="font-bold text-base flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-up text-[#734128]"></i> Share Study Material</h3>
+              <form onsubmit="addResource(event)" class="space-y-3 text-xs">
+                <div>
+                  <label class="block font-semibold mb-1 text-[#3b1e10]">Resource Title</label>
+                  <input type="text" id="res-title" required placeholder="e.g. DBMS Mid-Sem PYQ 2025" class="w-full px-3 py-2 rounded-xl bg-[#cdd4b1]/75 border border-[#734128]/25 outline-none focus:ring-2 focus:ring-[#734128]" />
                 </div>
-
-                <div class="form-group">
-                    <label for="email">Email:</label>
-                    <input type="email" id="email" name="email" placeholder="student@iiitl.ac.in" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="event">Select Event:</label>
-                    <select id="event" name="event">
-                        <option value="Technical Hackathon">Technical Hackathon</option>
-                        <option value="Cultural Fest">Cultural Fest</option>
-                        <option value="Web Development Workshop">Web Development Workshop</option>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block font-semibold mb-1 text-[#3b1e10]">Course</label>
+                    <select id="res-subject" class="w-full px-3 py-2 rounded-xl bg-[#cdd4b1]/75 border border-[#734128]/25 outline-none">
+                      <option value="DBMS">DBMS</option>
+                      <option value="WDA">WDA</option>
+                      <option value="SPS">SPS (Linux)</option>
+                      <option value="C Programming">C Programming</option>
+                      <option value="Linear Algebra">Mathematics</option>
                     </select>
+                  </div>
+                  <div>
+                    <label class="block font-semibold mb-1 text-[#3b1e10]">Type</label>
+                    <select id="res-type" class="w-full px-3 py-2 rounded-xl bg-[#cdd4b1]/75 border border-[#734128]/25 outline-none">
+                      <option value="PYQ">PYQ Paper</option>
+                      <option value="Notes">Lecture Notes</option>
+                      <option value="Lab Manual">Lab Manual</option>
+                    </select>
+                  </div>
                 </div>
-
-                <button type="submit">Submit Registration</button>
-            </form>
-
-            <div id="form-message" class="form-message" aria-live="polite" hidden></div>
-
-            <div id="registrations-container" class="registrations-container" hidden>
-                <div class="registrations-header">
-                    <h3>Your Registrations</h3>
-                    <button type="button" id="clear-registrations" class="secondary-btn">Clear All</button>
+                <div>
+                  <label class="block font-semibold mb-1 text-[#3b1e10]">Google Drive / GitHub Link</label>
+                  <input type="url" id="res-link" required placeholder="https://drive.google.com/..." class="w-full px-3 py-2 rounded-xl bg-[#cdd4b1]/75 border border-[#734128]/25 outline-none focus:ring-2 focus:ring-[#734128]" />
                 </div>
-                <ul id="registrations-list" class="registrations-list"></ul>
+                <div>
+                  <label class="block font-semibold mb-1 text-[#3b1e10]">Uploaded By</label>
+                  <input type="text" id="res-author" value="Robin Kumar (Sem 1)" required class="w-full px-3 py-2 rounded-xl bg-[#cdd4b1]/75 border border-[#734128]/25 outline-none" />
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-[#734128] hover:bg-[#57301d] text-[#cdd4b1] font-bold transition shadow-sm">
+                  <i class="fa-solid fa-plus mr-1"></i> Publish to Vault
+                </button>
+              </form>
             </div>
+
+            <div class="lg:col-span-2 space-y-4">
+              <div class="flex flex-col sm:flex-row gap-3 bg-gradient-to-r from-[#cdd4b1] to-[#734128]/20 p-4 rounded-2xl border border-[#734128]/25">
+                <input type="text" id="res-search" oninput="renderResources()" placeholder="Search notes, lab manuals, PYQs..." class="flex-1 px-3.5 py-2 text-xs rounded-xl bg-[#cdd4b1]/75 border border-[#734128]/25 outline-none focus:ring-2 focus:ring-[#734128]" />
+                <select id="res-filter-subject" onchange="renderResources()" class="px-3.5 py-2 text-xs rounded-xl bg-[#cdd4b1]/75 border border-[#734128]/25 outline-none">
+                  <option value="All">All Subjects</option>
+                  <option value="DBMS">DBMS</option>
+                  <option value="WDA">WDA</option>
+                  <option value="SPS">SPS (Linux)</option>
+                  <option value="C Programming">C Programming</option>
+                  <option value="Linear Algebra">Mathematics</option>
+                </select>
+              </div>
+              <div id="resources-list" class="space-y-3"></div>
+            </div>
+          </div>
         </section>
 
-        <section id="about">
-            <h2>About</h2>
-            <p>
-                College Event Hub helps students stay updated
-                about campus events and activities.
-            </p>
+        <section id="tab-mess" class="tab-section hidden space-y-6 fade-in">
+          <div class="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-gradient-to-r from-[#cdd4b1] to-[#734128]/20 border border-[#734128]/25">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-[#734128]/20 text-[#734128] flex items-center justify-center text-lg">
+                <i class="fa-solid fa-clock"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="font-bold text-sm">Annapurna Central Mess & Night Canteen</h3>
+                  <span id="mess-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-[#734128] text-[#cdd4b1]">OPEN NOW</span>
+                </div>
+                <p class="text-xs text-[#4a2817]">Breakfast: 7:30–9:30 AM • Lunch: 12:30–2:30 PM • Snacks: 5:00–6:15 PM • Dinner: 7:30–9:30 PM • Night Canteen: 10:00 PM–2:00 AM</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex gap-2 overflow-x-auto pb-1" id="mess-day-tabs"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div id="mess-menu-cards" class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+            <div class="p-5 rounded-2xl bg-gradient-to-b from-[#cdd4b1] to-[#734128]/20 border border-[#734128]/25 space-y-4 h-fit">
+              <h3 class="font-bold text-base flex items-center gap-2"><i class="fa-solid fa-star text-[#734128]"></i> Rate Today's Meal</h3>
+              <form onsubmit="submitMessFeedback(event)" class="space-y-3 text-xs">
+                <div>
+                  <label class="block font-semibold mb-1 text-[#3b1e10]">Select Meal</label>
+                  <select id="fb-meal" class="w-full px-3 py-2 rounded-xl bg-[#cdd4b1]/75 border border-[#734128]/25 outline-none">
+                    <option value="Breakfast">Breakfast</option>
+                    <option value="Lunch">Lunch</option>
+                    <option value="Snacks">Evening Snacks</option>
+                    <option value="Dinner">Dinner</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold mb-1 text-[#3b1e10]">Rating (1 to 5 Stars)</label>
+                  <div class="flex gap-2 text-lg" id="star-selector">
+                    <button type="button" onclick="setRating(1)" class="star-btn text-[#734128]"><i class="fa-solid fa-star"></i></button>
+                    <button type="button" onclick="setRating(2)" class="star-btn text-[#734128]"><i class="fa-solid fa-star"></i></button>
+                    <button type="button" onclick="setRating(3)" class="star-btn text-[#734128]"><i class="fa-solid fa-star"></i></button>
+                    <button type="button" onclick="setRating(4)" class="star-btn text-[#734128]"><i class="fa-solid fa-star"></i></button>
+                    <button type="button" onclick="setRating(5)" class="star-btn text-[#734128]/25"><i class="fa-solid fa-star"></i></button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block font-semibold mb-1 text-[#3b1e10]">Feedback for Mess Committee</label>
+                  <textarea id="fb-comment" rows="3" required placeholder="e.g. Paneer gravy was great, chapatis were warm..." class="w-full px-3 py-2 rounded-xl bg-[#cdd4b1]/75 border border-[#734128]/25 outline-none focus:ring-2 focus:ring-[#734128]"></textarea>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-[#734128] hover:bg-[#57301d] text-[#cdd4b1] font-bold transition">
+                  Submit Review
+                </button>
+              </form>
+
+              <div class="pt-3 border-t border-[#734128]/20 space-y-2">
+                <p class="text-xs font-bold text-[#5a311d] uppercase">Recent Student Reviews</p>
+                <div id="mess-feedback-list" class="space-y-2 max-h-48 overflow-y-auto"></div>
+              </div>
+            </div>
+          </div>
         </section>
 
-    </main>
+        <section id="tab-attendance" class="tab-section hidden space-y-6 fade-in">
+          <form onsubmit="addSubject(event)" class="flex flex-col sm:flex-row gap-3 p-4 rounded-2xl bg-gradient-to-r from-[#cdd4b1] to-[#734128]/20 border border-[#734128]/25 text-xs">
+            <input type="text" id="sub-name" required placeholder="Subject Name (e.g. Data Structures)" class="flex-1 px-3.5 py-2 rounded-xl bg-[#cdd4b1]/75 border border-[#734128]/25 outline-none focus:ring-2 focus:ring-[#734128]" />
+            <input type="number" id="sub-attended" min="0" required placeholder="Attended" class="w-full sm:w-28 px-3.5 py-2 rounded-xl bg-[#cdd4b1]/75 border border-[#734128]/25 outline-none" />
+            <input type="number" id="sub-total" min="1" required placeholder="Total Classes" class="w-full sm:w-32 px-3.5 py-2 rounded-xl bg-[#cdd4b1]/75 border border-[#734128]/25 outline-none" />
+            <button type="submit" class="px-5 py-2 rounded-xl bg-[#734128] hover:bg-[#57301d] text-[#cdd4b1] font-bold transition">
+              + Add Course
+            </button>
+          </form>
 
-    <footer>
-        <p>College Event Hub | IIIT Lucknow</p>
-    </footer>
+          <div id="attendance-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
 
-    <script src="script.js"></script>
+        <section id="tab-expenses" class="tab-section hidden space-y-6 fade-in">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="space-y-5">
+              <div class="p-5 rounded-2xl bg-gradient-to-b from-[#cdd4b1] to-[#734128]/20 border border-[#734128]/25 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase text-[#5a311d]">Monthly Budget Cap</span>
+                  <span class="text-xs font-bold text-[#734128]">₹5,000</span>
+                </div>
+                <div class="w-full h-3 rounded-full bg-[#734128]/15 overflow-hidden">
+                  <div id="budget-bar" class="h-full bg-gradient-to-r from-[#734128] to-[#3b1e10] transition-all duration-300" style="width: 48%"></div>
+                </div>
+                <div class="flex justify-between text-xs font-medium">
+                  <span id="expense-total-label">Spent: ₹2,450</span>
+                  <span id="expense-rem-label" class="text-[#734128] font-bold">Remaining: ₹2,550</span>
+                </div>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-gradient-to-b from-[#cdd4b1] to-[#734128]/20 border border-[#734128]/25 space-y-4">
+                <h3 class="font-bold text-base flex items-center gap-2"><i class="fa-solid fa-plus-circle text-[#734128]"></i> Log Expense</h3>
+                <form onsubmit="addExpense(event)" class="space-y-3 text-xs">
+                  <div>
+                    <label class="block font-semibold mb-1 text-[#3b1e10]">Description</label>
+                    <input type="text" id="exp-title" required placeholder="e.g. Night Canteen Maggi & Chai" class="w-full px-3 py-2 rounded-xl bg-[#cdd4b1]/75 border border-[#734128]/25 outline-none focus:ring-2 focus:ring-[#734128]" />
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="block font-semibold mb-1 text-[#3b1e10]">Amount (₹)</label>
+                      <input type="number" id="exp-amount" min="1" required placeholder="120" class="w-full px-3 py-2 rounded-xl bg-[#cdd4b1]/75 border border-[#734128]/25 outline-none" />
+                    </div>
+                    <div>
+                      <label class="block font-semibold mb-1 text-[#3b1e10]">Category</label>
+                      <select id="exp-cat" class="w-full px-3 py-2 rounded-xl bg-[#cdd4b1]/75 border border-[#734128]/25 outline-none">
+                        <option value="Food">Food & Canteen</option>
+                        <option value="Travel">Travel / Auto</option>
+                        <option value="Books">Books & Printouts</option>
+                        <option value="Hostel">Hostel & Essentials</option>
+                      </select>
+                    </div>
+                  </div>
+                  <button type="submit" class="w-full py-2.5 rounded-xl bg-[#734128] hover:bg-[#57301d] text-[#cdd4b1] font-bold transition">
+                    Add Transaction
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            <div class="lg:col-span-2 space-y-5">
+              <div id="expense-category-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+              <div class="p-5 rounded-2xl bg-gradient-to-b from-[#cdd4b1] to-[#734128]/20 border border-[#734128]/25 space-y-3">
+                <h3 class="font-bold text-sm">Recent Transactions</h3>
+                <div id="expense-list" class="divide-y divide-[#734128]/15 text-xs"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-kanban" class="tab-section hidden space-y-6 fade-in">
+          <form onsubmit="addTask(event)" class="flex flex-col sm:flex-row gap-3 p-4 rounded-2xl bg-gradient-to-r from-[#cdd4b1] to-[#734128]/20 border border-[#734128]/25 text-xs">
+            <input type="text" id="task-title" required placeholder="Assignment or Lab Task (e.g. Complete SPS Shell Script)" class="flex-1 px-3.5 py-2 rounded-xl bg-[#cdd4b1]/75 border border-[#734128]/25 outline-none focus:ring-2 focus:ring-[#734128]" />
+            <input type="text" id="task-course" required placeholder="Course (e.g. SPS)" class="w-full sm:w-32 px-3.5 py-2 rounded-xl bg-[#cdd4b1]/75 border border-[#734128]/25 outline-none" />
+            <input type="date" id="task-due" required class="w-full sm:w-40 px-3.5 py-2 rounded-xl bg-[#cdd4b1]/75 border border-[#734128]/25 outline-none" />
+            <button type="submit" class="px-5 py-2 rounded-xl bg-[#734128] hover:bg-[#57301d] text-[#cdd4b1] font-bold transition">
+              + Add Task
+            </button>
+          </form>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="p-4 rounded-2xl bg-gradient-to-b from-[#cdd4b1] to-[#734128]/20 border border-[#734128]/25 space-y-3">
+              <div class="flex items-center justify-between px-1">
+                <h3 class="font-bold text-sm flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#734128]"></span> To-Do</h3>
+                <span id="count-todo" class="text-xs font-bold px-2 py-0.5 rounded-full bg-[#cdd4b1]">0</span>
+              </div>
+              <div id="col-todo" class="space-y-3 min-h-[200px]"></div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-gradient-to-b from-[#cdd4b1] to-[#734128]/20 border border-[#734128]/25 space-y-3">
+              <div class="flex items-center justify-between px-1">
+                <h3 class="font-bold text-sm flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-700"></span> In Progress</h3>
+                <span id="count-progress" class="text-xs font-bold px-2 py-0.5 rounded-full bg-[#cdd4b1]">0</span>
+              </div>
+              <div id="col-progress" class="space-y-3 min-h-[200px]"></div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-gradient-to-b from-[#cdd4b1] to-[#734128]/20 border border-[#734128]/25 space-y-3">
+              <div class="flex items-center justify-between px-1">
+                <h3 class="font-bold text-sm flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-800"></span> Completed</h3>
+                <span id="count-done" class="text-xs font-bold px-2 py-0.5 rounded-full bg-[#cdd4b1]">0</span>
+              </div>
+              <div id="col-done" class="space-y-3 min-h-[200px]"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-campus" class="tab-section hidden space-y-6 fade-in">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 p-5 rounded-2xl bg-gradient-to-b from-[#cdd4b1] to-[#734128]/20 border border-[#734128]/25 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base">IIIT Lucknow Campus Zone Map (Chak Ganjaria)</h3>
+                <span class="text-xs text-[#5a311d]">Click any building to inspect</span>
+              </div>
+
+              <div class="relative rounded-2xl bg-gradient-to-br from-[#cdd4b1] via-[#bcc49e] to-[#734128]/30 p-4 border border-[#734128]/25 overflow-hidden">
+                <svg viewBox="0 0 600 340" class="w-full h-auto select-none">
+                  <path d="M 40 170 L 560 170" stroke="#734128" stroke-opacity="0.45" stroke-width="14" stroke-linecap="round"/>
+                  <path d="M 300 30 L 300 310" stroke="#734128" stroke-opacity="0.45" stroke-width="12" stroke-linecap="round"/>
+
+                  <g onclick="selectCampusZone('admin')" class="cursor-pointer group">
+                    <rect x="60" y="45" width="190" height="90" rx="14" class="fill-[#734128] group-hover:fill-[#5a311d] transition"/>
+                    <text x="155" y="85" text-anchor="middle" fill="#cdd4b1" font-size="13" font-weight="bold">Admin & Academic Block</text>
+                    <text x="155" y="105" text-anchor="middle" fill="#cdd4b1" font-size="10">Lecture Halls • Faculty Cabins</text>
+                  </g>
+
+                  <g onclick="selectCampusZone('labs')" class="cursor-pointer group">
+                    <rect x="345" y="45" width="195" height="90" rx="14" class="fill-[#56301d] group-hover:fill-[#3e2214] transition"/>
+                    <text x="442" y="85" text-anchor="middle" fill="#cdd4b1" font-size="13" font-weight="bold">Computer Center & Labs</text>
+                    <text x="442" y="105" text-anchor="middle" fill="#cdd4b1" font-size="10">DBMS • WDA • Linux Systems</text>
+                  </g>
+
+                  <g onclick="selectCampusZone('library')" class="cursor-pointer group">
+                    <rect x="60" y="205" width="190" height="90" rx="14" class="fill-[#874e31] group-hover:fill-[#734128] transition"/>
+                    <text x="155" y="245" text-anchor="middle" fill="#cdd4b1" font-size="13" font-weight="bold">Central Library</text>
+                    <text x="155" y="265" text-anchor="middle" fill="#cdd4b1" font-size="10">Reading Room • Digital Archive</text>
+                  </g>
+
+                  <g onclick="selectCampusZone('hostel')" class="cursor-pointer group">
+                    <rect x="345" y="205" width="195" height="90" rx="14" class="fill-[#3e2214] group-hover:fill-[#2b170d] transition"/>
+                    <text x="442" y="245" text-anchor="middle" fill="#cdd4b1" font-size="13" font-weight="bold">Hostels, Mess & Sports</text>
+                    <text x="442" y="265" text-anchor="middle" fill="#cdd4b1" font-size="10">BH-1/2 • Night Canteen • Courts</text>
+                  </g>
+                </svg>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                <button onclick="selectCampusZone('admin')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#734128]/15 text-[#3b1e10] hover:bg-[#734128]/25">Admin Block</button>
+                <button onclick="selectCampusZone('labs')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#734128]/15 text-[#3b1e10] hover:bg-[#734128]/25">Computer Labs</button>
+                <button onclick="selectCampusZone('library')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#734128]/15 text-[#3b1e10] hover:bg-[#734128]/25">Central Library</button>
+                <button onclick="selectCampusZone('hostel')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#734128]/15 text-[#3b1e10] hover:bg-[#734128]/25">Hostels & Sports</button>
+              </div>
+            </div>
+
+            <div id="campus-zone-detail" class="p-5 rounded-2xl bg-gradient-to-b from-[#cdd4b1] to-[#734128]/20 border border-[#734128]/25 space-y-4"></div>
+          </div>
+        </section>
+
+        <section id="tab-clubs" class="tab-section hidden space-y-6 fade-in">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="p-5 rounded-2xl bg-gradient-to-b from-[#cdd4b1] to-[#734128]/20 border border-[#734128]/25 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#734128] text-[#cdd4b1]">Technical Wing</span>
+                <span class="text-xs text-[#5a311d]">Open for Sem 1</span>
+              </div>
+              <h3 class="font-extrabold text-lg">Axios — Technical Society</h3>
+              <p class="text-xs text-[#3b1e10] leading-relaxed">
+                Wings in Competitive Programming, Web/App Dev, AI/ML, and Cybersecurity. Organizers of Equinox & Hackofiesta.
+              </p>
+              <div class="pt-2 border-t border-[#734128]/15 text-xs">
+                <p class="font-semibold">Recent Milestone:</p>
+                <p class="text-[#5a311d]">12 ICPC Regionalists & 40+ GSoC selections</p>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-gradient-to-b from-[#cdd4b1] to-[#734128]/20 border border-[#734128]/25 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#734128] text-[#cdd4b1]">Cultural Wing</span>
+                <span class="text-xs text-[#5a311d]">Open for Sem 1</span>
+              </div>
+              <h3 class="font-extrabold text-lg">AfterDark & Estrella</h3>
+              <p class="text-xs text-[#3b1e10] leading-relaxed">
+                Photography, filmmaking, music, dramatics, and fine arts collectives powering cultural nights across IIITL.
+              </p>
+              <div class="pt-2 border-t border-[#734128]/15 text-xs">
+                <p class="font-semibold">Recent Milestone:</p>
+                <p class="text-[#5a311d]">1st Place Inter-IIIT Cultural Fest Short Film</p>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-gradient-to-b from-[#cdd4b1] to-[#734128]/20 border border-[#734128]/25 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#734128] text-[#cdd4b1]">Business & E-Cell</span>
+                <span class="text-xs text-[#5a311d]">Open for Sem 1</span>
+              </div>
+              <h3 class="font-extrabold text-lg">E-Cell IIIT Lucknow</h3>
+              <p class="text-xs text-[#3b1e10] leading-relaxed">
+                Fostering startup incubation, product case studies, and venture pitch competitions for CSB & IT students.
+              </p>
+              <div class="pt-2 border-t border-[#734128]/15 text-xs">
+                <p class="font-semibold">Recent Milestone:</p>
+                <p class="text-[#5a311d]">₹5L+ Seed Grant Campus Pitch Summit</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="p-6 rounded-2xl bg-gradient-to-b from-[#cdd4b1] to-[#734128]/20 border border-[#734128]/25 space-y-4">
+              <h3 class="font-bold text-base flex items-center gap-2"><i class="fa-solid fa-paper-plane text-[#734128]"></i> Semester 1 Club Induction Form</h3>
+              <form onsubmit="submitClubApplication(event)" class="space-y-3 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block font-semibold mb-1 text-[#3b1e10]">Full Name</label>
+                    <input type="text" id="club-applicant" value="Robin Kumar" required class="w-full px-3 py-2 rounded-xl bg-[#cdd4b1]/75 border border-[#734128]/25 outline-none" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold mb-1 text-[#3b1e10]">Enrollment Number</label>
+                    <input type="text" id="club-roll" value="LCB2026033" required class="w-full px-3 py-2 rounded-xl bg-[#cdd4b1]/75 border border-[#734128]/25 outline-none" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block font-semibold mb-1 text-[#3b1e10]">Target Club / Wing</label>
+                    <select id="club-choice" class="w-full px-3 py-2 rounded-xl bg-[#cdd4b1]/75 border border-[#734128]/25 outline-none">
+                      <option value="Axios - Competitive Programming">Axios — Competitive Programming</option>
+                      <option value="Axios - Web Development">Axios — Web Development</option>
+                      <option value="E-Cell IIITL">E-Cell IIIT Lucknow</option>
+                      <option value="Estrella / AfterDark">Estrella / AfterDark Cultural</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-semibold mb-1 text-[#3b1e10]">Portfolio / Codeforces / GitHub</label>
+                    <input type="text" id="club-link" placeholder="github.com/robinkumar" required class="w-full px-3 py-2 rounded-xl bg-[#cdd4b1]/75 border border-[#734128]/25 outline-none" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block font-semibold mb-1 text-[#3b1e10]">Why do you want to join?</label>
+                  <textarea id="club-pitch" rows="2" required placeholder="Mention skills (C++, HTML/CSS/JS, Linux, design)..." class="w-full px-3 py-2 rounded-xl bg-[#cdd4b1]/75 border border-[#734128]/25 outline-none"></textarea>
+                </div>
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#734128] hover:bg-[#57301d] text-[#cdd4b1] font-bold transition">
+                  Submit Application
+                </button>
+              </form>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-gradient-to-b from-[#cdd4b1] to-[#734128]/20 border border-[#734128]/25 space-y-3">
+              <h3 class="font-bold text-base">Your Submitted Applications</h3>
+              <div id="club-applications-list" class="space-y-3 text-xs"></div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-[#2b170d] text-[#cdd4b1] text-xs font-bold shadow-xl border border-[#734128]/40">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toast-msg">Action completed</span>
+  </div>
+
+  <script src="app.js"></script>
 </body>
 </html>
