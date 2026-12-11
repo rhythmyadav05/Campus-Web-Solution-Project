@@ -5,7 +5,7 @@ const STORAGE_KEY = "campushub_iiitl_v1";
 
 const defaultUsers = [
   {    
-    name: "Robin Kumar",
+    name: " Star Robin Kumar",
     roll: "LCB2026033",
     branch: "CSB",
     email: "lcb2026033@iiitl.ac.in",
