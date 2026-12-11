@@ -950,7 +950,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 @media (max-width: 600px) {
-  .grid-2 {
+  .grid-2 {  
     grid-template-columns: 1fr;
   }
 
