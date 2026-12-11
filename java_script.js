@@ -9,7 +9,7 @@ const defaultUsers = [
     roll: "LCB2026033",
     branch: "CSB",
     email: "lcb2026033@iiitl.ac.in",
-    password: "iiitl2026"
+    password: "iiitl2026" 
   }
 ];
 
