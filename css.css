@@ -1,4 +1,4 @@
-/* ==================== 1. CSS VARIABLES & RESET ==================== */
+
 :root {
   --bg-page: #cdd4b1;
   --bg-page-alt: #c1c9a2;
@@ -895,7 +895,7 @@ input:focus, select:focus, textarea:focus {
   font-size: 12px;
 }
 
-/* Toast */
+
 .toast {
   position: fixed;
   bottom: 20px;
@@ -913,7 +913,7 @@ input:focus, select:focus, textarea:focus {
   box-shadow: var(--shadow);
 }
 
-/* ==================== 7. RESPONSIVE MEDIA QUERIES ==================== */
+
 @media (max-width: 960px) {
   .auth-card,
   .grid-3,
