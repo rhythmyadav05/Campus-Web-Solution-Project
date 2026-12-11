@@ -4,7 +4,7 @@ const SESSION_KEY = "campushub_active_user_v1";
 const STORAGE_KEY = "campushub_iiitl_v1";
 
 const defaultUsers = [
-  {
+  {    
     name: "Robin Kumar",
     roll: "LCB2026033",
     branch: "CSB",
